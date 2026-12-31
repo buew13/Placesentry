@@ -1,0 +1,8 @@
+{
+  "overlap_tolerance": 0.1,
+  "min_button_px": 36,
+  "min_text_px": 12,
+  "routes": [
+    {"name":"workshop aisle", "points":[[-3,2,0],[3,2,0]], "radius":0.5}
+  ]
+}
