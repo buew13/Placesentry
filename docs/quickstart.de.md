@@ -34,4 +34,4 @@ FPS-Messungen. Nutze die Instanzpfade, um einzelne Objekte in Studio zu prüfen.
 und Instanzpfade bleiben für die Automatisierung stabil. Hilfe und
 Fehlerausgaben der Kommandozeile sind derzeit auf Englisch.
 
-[English README](../README.md) · [Türkçe](quickstart.tr.md) · [Español](quickstart.es.md)
+[English README](../README.md) · [Español](quickstart.es.md)

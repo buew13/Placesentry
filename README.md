@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/buew13/Placesentry/actions/workflows/tests.yml/badge.svg)](https://github.com/buew13/Placesentry/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-[Türkçe](docs/quickstart.tr.md) · [Español](docs/quickstart.es.md) · [Deutsch](docs/quickstart.de.md)
+[Español](docs/quickstart.es.md) · [Deutsch](docs/quickstart.de.md)
 
 **Find layout and interface problems in a Roblox project before you playtest.**
 
@@ -37,7 +37,7 @@ python placesentry.py workshop.rbxlx
 python placesentry.py workshop.rbxlx --html > report.html
 ```
 
-Open `report.html` to search and filter the results in your browser. JSON is available with `--json`. The original project stays untouched. Use `--lang tr`, `--lang es`, or `--lang de` for translated text and HTML reports; JSON and rule IDs stay language-neutral.
+Open `report.html` to search and filter the results in your browser. JSON is available with `--json`. The original project stays untouched. Use `--lang es` or `--lang de` for translated text and HTML reports; JSON and rule IDs stay language-neutral.
 
 ## What does it check?
 
@@ -72,6 +72,8 @@ python placesentry.py after.rbxlx --config examples/config.json --baseline basel
 Exit codes: `0` completed scan, `1` configured warning/regression gate failed, `2` invalid input or incomplete scan. Compare with the same tool version, config and input format.
 
 ## Development and contributions
+
+The Python scanner uses native Luau for optional binary projection and separate JavaScript/CSS for the offline report. These resources are bundled with the Python package; no Node.js is needed to run PlaceSentry.
 
 ```sh
 python -m unittest discover -s tests -v

@@ -2,7 +2,8 @@
 
 ## 0.3.0 — multilingual reports
 
-- English, Turkish, Spanish and German console/HTML report language via `--lang`.
+- English, Spanish and German console/HTML report language via `--lang`.
+- Separate native Luau binary projection and offline JavaScript/CSS report resources, bundled in the same Python distribution.
 - Localized filtering and finding explanations without changing JSON keys, instance paths or rule IDs.
 - Three quick-start guides and localization regression tests.
 

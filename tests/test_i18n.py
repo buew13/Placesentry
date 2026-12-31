@@ -18,7 +18,7 @@ ARGS = [sys.executable, str(CLI), str(ROOT/"examples/demo.rbxlx"),
 
 class LocalizationTests(unittest.TestCase):
     def test_cli_all_languages(self):
-        headings = {"en": "13 instances", "tr": "13 nesne",
+        headings = {"en": "13 instances",
                     "es": "13 instancias", "de": "13 Instanzen"}
         for lang in LANGUAGES:
             with self.subTest(lang=lang):
@@ -37,7 +37,7 @@ class LocalizationTests(unittest.TestCase):
         self.assertTrue(all(value==documents[0] for value in documents))
 
     def test_html_translations_attributes_and_csp(self):
-        title = {"en":"Place inspection","tr":"Sahne incelemesi",
+        title = {"en":"Place inspection",
                  "es":"Inspección del escenario","de":"Szenenprüfung"}
         for lang in LANGUAGES:
             doc=render_html(sample(),lang)
@@ -63,9 +63,11 @@ class LocalizationTests(unittest.TestCase):
             self.assertEqual(sum(tag=="script" for tag,_ in d.tags),1)
 
     def test_unsupported_language_is_rejected(self):
-        p=subprocess.run(ARGS+["--lang","xx"],capture_output=True,text=True)
-        self.assertEqual(p.returncode,2)
-        with self.assertRaises(ValueError):render_html(sample(),"xx")
+        for lang in ("xx", "tr"):
+            with self.subTest(lang=lang):
+                p=subprocess.run(ARGS+["--lang",lang],capture_output=True,text=True)
+                self.assertEqual(p.returncode,2)
+                with self.assertRaises(ValueError):render_html(sample(),lang)
 
     def test_translated_known_warning_unknown_label_fallback(self):
         msg="Fixed-offset interactive button is smaller than the configured target."

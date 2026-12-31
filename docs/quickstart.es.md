@@ -35,4 +35,4 @@ localizar y comprobar los objetos en Studio.
 de reglas, claves de evidencia y rutas permanecen sin cambios para la
 automatización. Las ayudas y los errores de CLI siguen en inglés.
 
-[English README](../README.md) · [Türkçe](quickstart.tr.md) · [Deutsch](quickstart.de.md)
+[English README](../README.md) · [Deutsch](quickstart.de.md)

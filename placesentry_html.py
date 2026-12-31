@@ -4,84 +4,15 @@ from __future__ import annotations
 import base64
 import hashlib
 from html import escape
+from importlib.resources import files
 import json
 from collections import Counter
 from placesentry_i18n import LANGUAGES, tr
 
 
-_CSS = """
-:root{color-scheme:light;--ink:#1c2c29;--sub:#485d55;--line:#c4cec3;--paper:#f5f5ee;--accent:#28563e;--warn:#743e13}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
-main,header,footer{max-width:68rem;margin:auto;padding:1.3rem clamp(1rem,4vw,3rem)}
-header{border-bottom:2px solid var(--accent);padding-top:2.6rem}
-h1,h2,.metric strong{font-family:Georgia,serif;line-height:1.15}h1{font-size:clamp(2rem,6vw,4rem);margin:.55rem 0}
-h2{font-size:1.55rem;margin:0 0 .5rem}h3{font-size:1rem;margin:.25rem 0}p{margin:.35rem 0 .65rem}
-section{margin:1rem 0 2rem}a{color:var(--accent)}
-.brand,.kicker,.tag,code,pre,.path,.stamp{font-family:ui-monospace,Consolas,monospace}
-.brand,.kicker{text-transform:uppercase;letter-spacing:.11em;font-weight:700;color:var(--accent);font-size:.8rem}
-.sub,.path,.stamp,.dim{color:var(--sub)}.sub{max-width:65ch}.stamp{font-size:.88rem}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:1.3rem 0}
-.metric{padding:.85rem 1rem;border:1px solid var(--line);border-top:3px solid var(--accent);background:white}
-.metric dt{font-size:.85rem;color:var(--sub)}.metric dd{margin:0}.metric strong{font-size:2rem;font-weight:normal;font-variant-numeric:tabular-nums}
-.notice{padding:.7rem 1rem;background:#fff0d8;border-left:.3rem solid #aa671f;color:#603713}.notice p:last-child{margin-bottom:0}
-.toolbar{padding:.85rem;background:#e7ede5;display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:1rem 0 .5rem}
-label{display:grid;font-weight:600;font-size:.87rem;gap:.18rem}label.search{flex:1 1 16rem}
-input,select,button{max-width:100%;background:white;color:var(--ink);min-height:2.65rem;font:inherit;border:1px solid #788d80;border-radius:.25rem;padding:.35rem .65rem}
-button{cursor:pointer}button:hover{background:#f4f6f1}
-:focus-visible{outline:3px solid #0059a8;outline-offset:3px}
-.skip{position:absolute;top:.2rem;left:.3rem;padding:.25rem;background:white;transform:translateY(-180%)}.skip:focus{transform:none}
-.entries{list-style:none;margin:.5rem 0 0;padding:0}
-.finding{border-top:1px solid var(--line);padding:.9rem 0;overflow-wrap:anywhere}.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-.tag{display:inline-block;background:#dce8dc;color:#214a33;font-size:.82rem;padding:.12rem .45rem;border-radius:.2rem}
-.severity{text-transform:capitalize;color:var(--warn);font-weight:600;font-size:.86rem}.path{margin:.2rem 0;font-size:.9rem}
-summary{cursor:pointer;color:var(--accent);width:fit-content;font-weight:600}
-pre{margin:.4rem 0;padding:.75rem;background:#eaeee8;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}
-dl{margin:.4rem 0}.stats{display:grid;grid-template-columns:minmax(9rem,auto) 1fr;gap:.1rem 1rem;max-width:37rem}
-.stats dt{color:var(--sub)}.stats dd{margin:0;overflow-wrap:anywhere}
-footer{border-top:1px solid var(--line);font-size:.85rem;color:var(--sub);padding-bottom:2rem}
-[hidden]{display:none!important}@media(max-width:34rem){.metrics{grid-template-columns:1fr 1fr}.toolbar>*{width:100%}.stats{grid-template-columns:1fr}.stats dd{margin-bottom:.4rem}}
-@media print{body{background:white;color:black;font-size:10pt}main,header,footer{padding:.4rem 0;max-width:none}.toolbar,.counter,.skip,#no-match{display:none!important}.entries .finding[hidden]{display:list-item!important}.finding{break-inside:avoid}.metrics{grid-template-columns:repeat(4,1fr)}details>*,details:not([open])>*,details::details-content{display:block!important;content-visibility:visible!important}summary{list-style:none}}
-"""
+_CSS = files("placesentry_assets").joinpath("report.css").read_text(encoding="utf-8")
 
-_JS = """
-(() => {
-  const el = id => document.getElementById(id);
-  const bar = el('controls'), search = el('search'), rule = el('rule'), sev = el('severity');
-  const rows = Array.from(document.querySelectorAll('#findings-list > li'));
-  if (!rows.length) return;
-  const indexed = rows.map(row => [row, row.textContent.toLowerCase()]);
-  function apply() {
-    const q = search.value.trim().toLowerCase();
-    let n = 0;
-    for (const [row, text] of indexed) {
-      const match = (!rule.value || row.dataset.rule === rule.value) &&
-                    (!sev.value || row.dataset.severity === sev.value) && text.includes(q);
-      row.hidden = !match;
-      if (match) ++n;
-    }
-    const count = el('count');
-    count.textContent = count.dataset.template.replace('{shown}', String(n)).replace('{total}', String(rows.length));
-    el('no-match').hidden = n !== 0;
-  }
-  bar.hidden = false;
-  search.addEventListener('input', apply);
-  rule.addEventListener('change', apply);
-  sev.addEventListener('change', apply);
-  el('reset').addEventListener('click', () => {
-    search.value = rule.value = sev.value = ''; apply(); search.focus();
-  });
-  let printClosed = [];
-  window.addEventListener('beforeprint', () => {
-    printClosed = Array.from(document.querySelectorAll('details:not([open])'));
-    printClosed.forEach(d => {d.open = true;});
-  });
-  window.addEventListener('afterprint', () => {
-    printClosed.forEach(d => {d.open = false;}); printClosed = [];
-  });
-  apply();
-})();
-"""
+_JS = files("placesentry_assets").joinpath("report.js").read_text(encoding="utf-8")
 
 
 def _s(value):

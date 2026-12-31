@@ -9,6 +9,7 @@ description = "Static quality preflight for Roblox XML places and models"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["roblox", "luau", "static-analysis", "game-development", "quality-assurance", "level-design", "ci", "preflight"]
 
 
 [project.scripts]
@@ -16,3 +17,7 @@ placesentry = "placesentry:main"
 
 [tool.setuptools]
 py-modules = ["placesentry", "placesentry_input", "placesentry_geometry", "placesentry_ui", "placesentry_baseline", "placesentry_html", "placesentry_convert", "placesentry_i18n"]
+packages = ["placesentry_assets"]
+
+[tool.setuptools.package-data]
+placesentry_assets = ["*.luau", "*.css", "*.js"]
