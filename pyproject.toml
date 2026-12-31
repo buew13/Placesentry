@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "placesentry-local"
+version = "0.2.1"
+description = "Static quality preflight for Roblox XML places and models"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+
+[project.scripts]
+placesentry = "placesentry:main"
+
+[tool.setuptools]
+py-modules = ["placesentry", "placesentry_input", "placesentry_geometry", "placesentry_ui", "placesentry_baseline", "placesentry_html", "placesentry_convert"]
