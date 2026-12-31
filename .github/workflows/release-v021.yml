@@ -1,0 +1,32 @@
+name: Publish v0.2.1
+on:
+  push:
+    tags: ['v0.2.1']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -s tests -v
+      - run: python benchmarks/bench_synthetic.py --check
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create prerelease for verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --verify-tag --prerelease --title "PlaceSentry $TAG" --notes 'First public preview of PlaceSentry: read-only Roblox place analysis, regression comparison, local HTML/JSON reports, and optional binary input through Lune. Includes a synthetic demo and automated tests. Static findings require review in Studio; live gameplay and performance are not verified.'

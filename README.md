@@ -1,5 +1,7 @@
 # PlaceSentry
 
+[![Tests](https://github.com/buew13/Placesentry/actions/workflows/tests.yml/badge.svg)](https://github.com/buew13/Placesentry/actions/workflows/tests.yml)
+
 A local preflight tool for Roblox places and models. Catch a wall intersecting a
 cabinet, a blocked workshop aisle, or an unreadably small button before opening
 a playtest. Treat the results as things worth reviewing—not proven gameplay bugs.
