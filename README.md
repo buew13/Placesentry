@@ -1,105 +1,84 @@
 # PlaceSentry
 
-[![Tests](https://github.com/buew13/Placesentry/actions/workflows/tests.yml/badge.svg)](https://github.com/buew13/Placesentry/actions/workflows/tests.yml)
+[![Tests](https://github.com/buew13/Placesentry/actions/workflows/tests.yml/badge.svg)](https://github.com/buew13/Placesentry/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-A local preflight tool for Roblox places and models. Catch a wall intersecting a
-cabinet, a blocked workshop aisle, or an unreadably small button before opening
-a playtest. Treat the results as things worth reviewing—not proven gameplay bugs.
+**Find layout and interface problems in a Roblox project before you playtest.**
 
-PlaceSentry runs on Python 3.10+ with no Python dependencies. Everything stays on
-your machine. It does not sign into Roblox, run scripts from your game, publish
-a place, or change the original file.
+PlaceSentry is a local, read-only checker for Roblox places and models. It helps you spot overlapping parts, blocked walkways, tiny UI buttons, broken interaction prompts and excessive part counts. It reports possible problems for you to review instead of changing your game.
 
-## Try it
+## Try it in a minute
 
-Save a copy of a place in Studio's XML format (`.rbxlx`), then run:
+You'll need **Python 3.10 or newer**. No Roblox account, external API or Python packages are required.
+
+```sh
+git clone https://github.com/buew13/Placesentry.git
+cd Placesentry
+python placesentry.py examples/demo.rbxlx --config examples/config.json
+```
+
+The included demo contains intentional problems, so you can see what the checker does without sharing your game. Example output:
+
+```text
+PlaceSentry 0.2.1 | 13 instances | 7 reported findings
+WARNING GEO001 ... Anchored collidable block volumes overlap
+WARNING UI001 ... Fixed-offset interactive button is smaller than the configured target
+```
+
+## Check your own game
+
+1. In Roblox Studio, save a **copy** as an XML place (`.rbxlx`) or model (`.rbxmx`).
+2. Run the command below with the path to that file.
+3. Review the findings in Studio and decide what actually needs fixing.
 
 ```sh
 python placesentry.py workshop.rbxlx
 python placesentry.py workshop.rbxlx --html > report.html
 ```
 
-Open `report.html` in a browser to filter findings and inspect their evidence.
-There is a small, deliberately flawed [demo](examples/demo.rbxlx) in this
-repository if you want to try it without using your own game.
+Open `report.html` to search and filter the results in your browser. JSON is available with `--json`. The original project stays untouched.
 
-## What it checks
+## What does it check?
 
-| Rule | Finding |
+| Area | Examples |
 | --- | --- |
-| GEO001 | Anchored, collidable block Parts overlap in 3D. |
-| ROUTE001 | An explicitly configured clearance route may be obstructed. |
-| UI001 | A fixed-offset interactive button is too small. |
-| UI002 | Visible, non-scaled text is small. |
-| UI003 | Explicit UI size constraints conflict. |
-| UI004 | A fixed-position button sits entirely outside a clipped parent. |
-| PROMPT001 | An enabled ProximityPrompt has no positive activation distance. |
-| PROMPT002 | A default-style prompt has no action text. |
-| PERF001 | Serialized part count exceeds a chosen budget. |
-| PERF002 | Serialized unanchored part count exceeds a chosen budget. |
+| Geometry | Overlapping anchored blocks, obstructed configured routes |
+| UI | Small buttons or text, conflicting constraints, fully clipped controls |
+| Interactions | Missing prompt action labels or activation distance |
+| Performance | Configurable part and unanchored-part count budgets |
 
-Geometry covers block Parts only; intentional joints can produce findings.
-Mesh collisions, terrain, live physics, navigation, FPS and actual on-screen
-UI remain Studio test work. The defaults are project heuristics, not official
-Roblox performance or accessibility requirements.
+These are **static warning candidates**, not confirmed gameplay bugs. Intentional joints can overlap. Mesh collisions, real physics, navigation, FPS, memory and live UI still need Studio testing. See the [full rule and configuration guide](docs/configuration.md).
 
-## Configuration
+## Optional: check binary Roblox files
 
-Start with [examples/config.json](examples/config.json). For instance, a
-clearance route from one side of a work area to the other:
-
-```json
-{
-  "overlap_tolerance": 0.1,
-  "min_button_px": 36,
-  "routes": [
-    {"name": "aisle", "points": [[0, 3, 0], [12, 3, 0]], "radius": 0.5}
-  ]
-}
-```
+For `.rbxl` and `.rbxm`, provide a compatible, installed [Lune](https://lune-org.github.io/docs/) executable:
 
 ```sh
-python placesentry.py workshop.rbxlx --config check.json --json > report.json
+python placesentry.py workshop.rbxl --lune /path/to/lune --json
 ```
 
-For the complete list of options, interpretation and limitations, see
-[Configuration and rules](docs/configuration.md).
+Tested with Lune 0.11.2. PlaceSentry creates a temporary scan-only projection, never executes the game's scripts, and does not write back to the place. If binary conversion fails, use a Studio XML export instead.
 
-## Binary places
+## Catch regressions in CI
 
-If you already have Lune installed, you can inspect binary places and models
-without manually exporting XML:
+Save the current scan as a baseline, then check the next version for new findings:
 
 ```sh
-python placesentry.py workshop.rbxl --lune /path/to/lune --html > report.html
+python placesentry.py before.rbxlx --config examples/config.json --json > baseline.json
+python placesentry.py after.rbxlx --config examples/config.json --baseline baseline.json --fail-on-new
 ```
 
-This makes a temporary, scan-only projection and does not copy game script
-source into it. Lune 0.11.2 was tested. Binary compatibility varies by parser
-version, so export XML in Studio if conversion fails. See
-[the input notes](docs/configuration.md#input-formats).
+Exit codes: `0` completed scan, `1` configured warning/regression gate failed, `2` invalid input or incomplete scan. Compare with the same tool version, config and input format.
 
-## Regression checks
-
-Capture a baseline, then compare later changes using the same config:
-
-```sh
-python placesentry.py before.rbxlx --config check.json --json > baseline.json
-python placesentry.py after.rbxlx --config check.json --baseline baseline.json --fail-on-new
-```
-
-The gate returns 1 only if it finds new issues. It still returns 2 for invalid or
-incomplete data, and does not treat an old warning as a regression. For a full
-report, add `--json` or `--html`. Recreate baselines after upgrading the tool.
-
-## Development
+## Development and contributions
 
 ```sh
 python -m unittest discover -s tests -v
 python benchmarks/bench_synthetic.py --check
 ```
 
-See [verification notes](docs/VERIFICATION.md) for the tests actually run and
-[contributing](CONTRIBUTING.md) for reproductions and patches. The next useful
-milestone is validation against a publishable Studio-export sample and feedback
-from developers using the scanner on real projects.
+- [Configuration](docs/configuration.md) — customize thresholds and routes.
+- [Verification](docs/VERIFICATION.md) — what is tested and what isn't.
+- [Contributing](CONTRIBUTING.md) — report reproducible bugs or propose a patch.
+- [Changelog](CHANGELOG.md) — release history.
+
+MIT licensed. No private game files are included.
