@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/buew13/Placesentry/actions/workflows/tests.yml/badge.svg)](https://github.com/buew13/Placesentry/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
+[Türkçe](docs/quickstart.tr.md) · [Español](docs/quickstart.es.md) · [Deutsch](docs/quickstart.de.md)
+
 **Find layout and interface problems in a Roblox project before you playtest.**
 
 PlaceSentry is a local, read-only checker for Roblox places and models. It helps you spot overlapping parts, blocked walkways, tiny UI buttons, broken interaction prompts and excessive part counts. It reports possible problems for you to review instead of changing your game.
@@ -19,7 +21,7 @@ python placesentry.py examples/demo.rbxlx --config examples/config.json
 The included demo contains intentional problems, so you can see what the checker does without sharing your game. Example output:
 
 ```text
-PlaceSentry 0.2.1 | 13 instances | 7 reported findings
+PlaceSentry 0.3.0 | 13 instances | 7 reported findings
 WARNING GEO001 ... Anchored collidable block volumes overlap
 WARNING UI001 ... Fixed-offset interactive button is smaller than the configured target
 ```
@@ -35,7 +37,7 @@ python placesentry.py workshop.rbxlx
 python placesentry.py workshop.rbxlx --html > report.html
 ```
 
-Open `report.html` to search and filter the results in your browser. JSON is available with `--json`. The original project stays untouched.
+Open `report.html` to search and filter the results in your browser. JSON is available with `--json`. The original project stays untouched. Use `--lang tr`, `--lang es`, or `--lang de` for translated text and HTML reports; JSON and rule IDs stay language-neutral.
 
 ## What does it check?
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — multilingual reports
+
+- English, Turkish, Spanish and German console/HTML report language via `--lang`.
+- Localized filtering and finding explanations without changing JSON keys, instance paths or rule IDs.
+- Three quick-start guides and localization regression tests.
+
 ## 0.2.1 — readability and maintenance pass
 
 - Clearer geometry, configuration, and CLI code without changing rule semantics.

@@ -15,8 +15,9 @@ from placesentry_ui import scan_ui
 from placesentry_convert import xml_input
 from placesentry_baseline import compare_reports, config_fingerprint, load_report
 from placesentry_html import render_html
+from placesentry_i18n import LANGUAGES, tr
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 MAX_XML_BYTES = 64 * 1024 * 1024
 PARTS = {"Part", "MeshPart", "UnionOperation", "WedgePart", "CornerWedgePart",
          "TrussPart", "Seat", "VehicleSeat", "SpawnLocation"}
@@ -362,25 +363,26 @@ def _incomplete(result: dict) -> bool:
     return bool(checks["geometry_incomplete"] or checks["findings_omitted"])
 
 
-def _print_report(result: dict) -> None:
+def _print_report(result: dict, lang: str = "en") -> None:
     instance_count = result["counts"]["instances"]
     finding_count = len(result["findings"])
-    print(f"PlaceSentry {VERSION} | {instance_count} instances | {finding_count} reported findings")
+    instances = tr("{n} instances",lang,n=instance_count)
+    summary = tr("{n} reported findings",lang,n=finding_count)
+    print(f"PlaceSentry {VERSION} | {instances} | {summary}")
 
     for finding in result["findings"]:
         print(
-            f"{finding['severity'].upper()} {finding['rule']} "
-            f"{finding['path']}: {finding['message']}"
+            f"{tr(finding['severity'],lang).upper()} {finding['rule']} "
+            f"{finding['path']}: {tr(finding['message'],lang)}"
         )
     if "baseline" in result:
         counts = result["baseline"]["counts"]
         print(
-            f"Baseline: {counts['new']} new, {counts['resolved']} resolved, "
-            f"{counts['unchanged']} still present"
+            tr("Baseline: {new} new, {resolved} resolved, {unchanged} still present", lang, **counts)
         )
-    print("Static evidence only. Runtime physics, render and accessibility behavior require Studio testing.")
+    print(tr("Static evidence only. Runtime physics, render and accessibility behavior require Studio testing.",lang))
     if _incomplete(result):
-        print("WARNING: scan or output cap reached. Review JSON check counts.")
+        print(tr("WARNING: scan or output cap reached. Review JSON check counts.",lang))
 
 
 def _arguments(argv):
@@ -398,6 +400,7 @@ def _arguments(argv):
     policy.add_argument("--fail-on-warning", action="store_true", help="Exit 1 if findings exist")
     policy.add_argument("--fail-on-new", action="store_true", help="Exit 1 only on new findings compared with --baseline")
     parser.add_argument("--lune", help="Installed Lune executable for binary scan projection (no auto-download)")
+    parser.add_argument("--lang", choices=LANGUAGES, default="en", help="Text/HTML language (JSON and identifiers stay canonical)")
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args(argv)
     if args.fail_on_new and not args.baseline:
@@ -429,13 +432,13 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=True, allow_nan=False))
     elif args.html:
-        html = render_html(result)
+        html = render_html(result,args.lang)
         if hasattr(sys.stdout, "buffer"):
             sys.stdout.buffer.write(html.encode("utf-8"))
         else:
             sys.stdout.write(html)
     else:
-        _print_report(result)
+        _print_report(result,args.lang)
 
     if _incomplete(result):
         return 2
